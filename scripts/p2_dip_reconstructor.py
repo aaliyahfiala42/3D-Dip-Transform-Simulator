@@ -27,7 +27,7 @@
  
 
 #Assumptions:
-# 
+# the measurements contains the longest axis of the object 
 
 
 # Run cmd example:
@@ -166,7 +166,7 @@ with nullcontext():
     #extent: length of one axis (mm)
     #pitch: length of one cubic voxel (mm)
 
-    def define_gridspace(dip_data, n=100, padding=2, verbose=0):
+    def define_gridspace(dip_data, n=100, padding=1.1, verbose=0):
         N = n**3
         max_height = np.max(np.abs(dip_data[:,:,3])) #find the max water height in the dataset 
         extent = (2 * max_height * padding)
@@ -412,7 +412,7 @@ with nullcontext():
     #1. Voxelize space in cubic grid 
     print("\n Defining voxel grid", flush=True)
     
-    n = 20 #number of voxels along one axis
+    n = 100 #number of vojxels along one axis
 
     N, extent, pitch = define_gridspace(dip_data, n=n, padding=2)
     slice_edges, grid = voxelize_grid(extent, pitch, n)
