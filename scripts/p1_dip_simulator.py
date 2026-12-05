@@ -60,14 +60,14 @@ from contextlib import contextmanager, nullcontext
 # PARSE USER INPUT
 
 def shape_or_obj(value):
-    if value in ("sphere", "cube", "icosahedron"):
+    if value in ("crown", "sphere", "cube", "icosahedron"):
         return value
     
     mesh = Path(value)
     if mesh.suffix.lower() == ".obj" and mesh.is_file():
         return mesh
 
-    raise argparse.ArgumentTypeError( "Enter default shape (sphere, cube, icosahedron) OR path to .obj" )
+    raise argparse.ArgumentTypeError( "Enter default shape (crown, sphere, cube, icosahedron) OR path to .obj" )
 
 
 def integer_range(minimum, maximum):
@@ -163,6 +163,9 @@ with nullcontext():
             mesh = trimesh.creation.box(extents=[10,10,10])
         elif shape == "icosahedron":
             mesh = trimesh.creation.icosphere(subdivisions=0, radius=20)
+        elif shape == "crown":
+            path = Path(__file__).resolve().parent / "crown.obj"
+            mesh = trimesh.load(path, force="mesh")
         else:
             mesh = trimesh.load(shape, force="mesh")
         
@@ -211,7 +214,7 @@ with nullcontext():
         indices = np.arange(number_of_dips)
         
         # Approximately uniform distribution on a sphere
-        z = 1 - indices / number_of_dips
+        z = 1 - 2 * (indices+0.5) / number_of_dips
         golden_angle = np.pi * (3 - np.sqrt(5)) #from wolfram mathworld
         phi = indices * golden_angle
         theta = np.arccos(z)
