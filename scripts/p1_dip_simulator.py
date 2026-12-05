@@ -297,27 +297,27 @@ with nullcontext():
     n = 100 #number of voxels along one axis
 
     #1. Load user input as a mesh 
-    print("\n Loading mesh", flush=True)
+    print("\n 1. Loading mesh", flush=True)
     mesh = get_mesh(shape,  verbose=0)
 
     #save mesh for web viewer
     mesh.export("input.obj")
 
     #2. Voxelize the mesh 
-    print("\n Voxelization", flush=True)
+    print("\n 2. Voxelization", flush=True)
     mesh_voxelized, pitch = apply_voxelization(mesh, target_grid_width = n, verbose=0)
 
 
     #3. Generate orientations from the number of dips, using Fibonacci Sphere
-    print("\n Generating orientations", flush=True)
+    print("\n 3. Generating orientations", flush=True)
     orientations = generate_orientations(number_of_dips)
 
     #4. Apply dips, startup the machine, build the dip data matrix
-    print("\n Simulating dips", flush=True)
+    print("\n 4. Simulating dips", flush=True)
     dip_data = dip_simulator(mesh_voxelized, orientations, pitch, m_slices = n, verbose=0)
 
     #create the csv output
-    print("\n Saving dip data", flush=True)
+    print("\n 5. Saving dip data", flush=True)
     create_csv(dip_data)
 
 

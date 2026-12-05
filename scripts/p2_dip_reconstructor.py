@@ -197,6 +197,8 @@ with nullcontext():
     def dip_resampling(dip_data, slice_edges):
 
         resampled_dips = []
+        #global total volume
+        total_volume = np.median(dip_data[:, 4, 4])
         for dip in dip_data:
             #iterate through each dip i
             dip_id = dip[0, 0]
@@ -206,13 +208,8 @@ with nullcontext():
             vol_h = dip[:, 4]
 
             #fit a curve 
-            fitted_curve = PchipInterpolator(water_h, vol_h, extrapolate=False)
-            heights = np.clip(slice_edges, water_h[0], water_h[-1]) #evaluate only insed measured range (bug with NaN otherwise)
-            volumes = fitted_curve(heights)
-            
-            #assume value above and belwo is no vol chagne
-            volumes[slice_edges<water_h[0]] = 0
-            volumes[slice_edges>water_h[-1]] = vol_h[-1]
+            volumes = np.interp(slice_edges, water_h, vol_h, left = 0, right = total_volume)
+
             
             uniform_volumes=np.diff(volumes)
             u = len(uniform_volumes)
@@ -410,7 +407,7 @@ with nullcontext():
     #dip_data, k_dips, m_slices
 
     #1. Voxelize space in cubic grid 
-    print("\n Defining voxel grid", flush=True)
+    print("\n 1. Defining voxel grid", flush=True)
     
     n = 100 #number of vojxels along one axis
 
@@ -418,7 +415,7 @@ with nullcontext():
     slice_edges, grid = voxelize_grid(extent, pitch, n)
     
     #2. Uniform resampling
-    print("\n Resampling uniformly", flush=True)
+    print("\n 2. Resampling uniformly", flush=True)
     resampled = dip_resampling(dip_data, slice_edges)
 
     #3. Inverse optimization
@@ -428,14 +425,14 @@ with nullcontext():
         # S = summation_matrix(n, k_dips)
         #iii. build B = S * R
         # B = S @ R
-    print("\n Building B = S*R", flush=True)
+    print("\n 3. Building B = S*R", flush=True)
 
     B = rotate_and_sum_matrix(dip_data, n, pitch) #save memory instead of storing both R and S, computes per dip
         #iv. build g
     g = sample_matrix(resampled, pitch)
         #v. apply optimization algorithm
 
-    print("\n Solving the system", flush=True)
+    print("\n 4. Solving the system", flush=True)
 
     f = solveSystem(B, g)
 
@@ -443,11 +440,11 @@ with nullcontext():
     rmse = solution_error(g, f, B)
 
     #4. Make binary cubic grid
-    print("\n Clamping", flush=True)
+    print("\n 5. Clamping", flush=True)
     F_binary = clamping(f, n) 
 
     #5. create mesh from binary grid 
-    print("\n Creating mesh", flush=True)
+    print("\n 6. Creating mesh", flush=True)
     mesh = create_mesh(F_binary)
 
 
