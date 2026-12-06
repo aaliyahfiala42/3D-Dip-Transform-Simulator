@@ -29,6 +29,11 @@ Virtual Dip Simulator and 3D Shape Reconstruction
         <p>OR</p>
         <label for="obj">Upload custom mesh (.obj)</label>
         <input type="file" id="obj" name="obj" accept=".obj">
+
+
+
+        <label for="n">Voxel resolution (n)</label>
+        <input type="number" id="n" name="n" value="20" min="1" max="1000">
         <label for="dips">Number of dips</label>
         <input type="number" id="dips" name="dips" value="100" min="1" max="5000">
         <label for="noise">Add ripples (noise %)</label>
@@ -59,11 +64,27 @@ Virtual Dip Simulator and 3D Shape Reconstruction
         <form id="reconstructForm" action = "/reconstruct" method="POST" enctype="multipart/form-data">
         <h2>3D Shape Reconstruction</h2>
 
+        
         <label for="csv">Upload dipping measurements (.csv)</label>
-        <input type="file" id="csv" name="csv" accept=".csv">
-                <p>OR</p>
-
         <p class="hint">leave empty to use the latest simulation ouput</p>
+        <input type="file" id="csv" name="csv" accept=".csv">
+
+        <label for="shape">Clamping Method</label>
+        <select name="clamping" id="clamping">
+            <option value="otsu">Otsu</option>
+            <option value="volume">Volume</option>
+            <option value="none">None</option>
+        </select>
+
+        <label for="shape">System solver</label>
+        <select name="solver" id="solver">
+            <option value="inverse">Psuedo inverse</option>
+            <option value="lsmr">LSMR</option>
+            <option value="lsqr">LSQR</option>
+        </select>
+
+
+
         <input type="hidden" name="sourceJob" id="sourceJob">
 
         <button type="submit">Run Reconstruction</button>

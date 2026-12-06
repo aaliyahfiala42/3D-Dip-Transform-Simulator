@@ -112,6 +112,11 @@ main {
     color: var(--muted);
 }
 
+.hint {
+    color: var(--muted);
+    font-size: small;
+    font-style: italic;
+}
 .card {
     background: var(--surface);
     border: 1px solid var(--border);

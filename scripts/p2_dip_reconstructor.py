@@ -197,8 +197,8 @@ with nullcontext():
     def dip_resampling(dip_data, slice_edges):
 
         resampled_dips = []
-        #global total volume
-        total_volume = np.median(dip_data[:, 4, 4])
+        #global total volume, meadian of the last measure of all dips 
+        total_volume = np.median(dip_data[:, -1, 4])
         for dip in dip_data:
             #iterate through each dip i
             dip_id = dip[0, 0]
@@ -409,7 +409,7 @@ with nullcontext():
     #1. Voxelize space in cubic grid 
     print("\n 1. Defining voxel grid", flush=True)
     
-    n = 100 #number of vojxels along one axis
+    n = 50 #number of vojxels along one axis
 
     N, extent, pitch = define_gridspace(dip_data, n=n, padding=2)
     slice_edges, grid = voxelize_grid(extent, pitch, n)

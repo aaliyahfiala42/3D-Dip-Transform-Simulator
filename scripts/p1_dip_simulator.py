@@ -180,7 +180,8 @@ with nullcontext():
             print("     watertight   : ", mesh.is_watertight)
             print("")
 
-                    
+        #need to center mesh, later function assume centered about the origin
+        mesh.apply_translation(-mesh.bounding_box.centroid)
         return mesh
 
     ############################################################################
@@ -294,7 +295,7 @@ with nullcontext():
  
     #Run the simulation in steps
 
-    n = 100 #number of voxels along one axis
+    n = 250 #number of voxels along one axis
 
     #1. Load user input as a mesh 
     print("\n 1. Loading mesh", flush=True)
