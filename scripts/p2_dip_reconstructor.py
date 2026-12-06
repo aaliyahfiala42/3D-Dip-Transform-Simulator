@@ -132,7 +132,6 @@ print("        # of slices per dip: ", m_slices)
 print("        Voxel Resolution: ", n)
 print("        Clamping: ", clamping)
 print("        Solver: ", solver)
-
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
 
@@ -375,22 +374,29 @@ with nullcontext():
         g = g / (pitch**3) #note need to normaliye g by the resolution, to match S (output is given in voxel units instead of mm3)
         return g
     
-    def solveSystem( B, g, method="LSMR", lam = 0.05, verbose=0 ):
-        if method == "LSMR":
+    def solveSystem( B, g, method="lsmr", lam = 0.05, verbose=0 ):
+        if method == "lsqr":
+            result = lsqr(B, g, damp=lam, atol=1e-8, btol=1e-8, maxiter=10000)
+
+        #todo: if method = pseudo invers
+
+        
+        #else default lsmr if method == "LSMR":
+        else: 
             #lam = 0.05 #regularlizration strength
 
             result = lsmr(B, g, damp=lam, atol=1e-8, btol=1e-8, maxiter=10000)
 
-            f = result[0]
+        f = result[0]
 
-            if verbose: 
-                print("")
-                print("LSMR results: ")
-                print("     istop: ", result[1])
-                print("     itn: ", result[2])
-                print("     residual norm: ", result[3])
-                print("")  
-            return f
+        if verbose: 
+            print("")
+            print(method, " results: ")
+            print("     istop: ", result[1])
+            print("     itn: ", result[2])
+            print("     residual norm: ", result[3])
+            print("")  
+        return f
 
     def solution_error(g, f, B):
         g_est = B @ f
@@ -399,12 +405,14 @@ with nullcontext():
         return rmse         
 
     def clamping(f, n, method="otsu", verbose=0):
+                    
         if (method=="otsu"):
             threshold = threshold_otsu(f)
             f_binary  = f > threshold
             F_binary = f_binary.reshape(n,n,n) #reshape back into cube grid
             return F_binary
-        
+
+        #else method = "none"
         F_none = f.reshape(n,n,n) #reshape back into cube grid
         return F_none
 
