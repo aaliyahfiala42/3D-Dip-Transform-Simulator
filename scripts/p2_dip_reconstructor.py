@@ -415,18 +415,21 @@ with nullcontext():
         elif (method == "volume"):
             voxel_vol = pitch ** 3
             n_occupied = int(np.round(total_volume/voxel_vol))
-            
-            sort_indices = np.argpartition(f, -n_occupied)
-            f=np.zeros(f.size, dtype=bool)
+            n_occupied = np.clip(n_occupied, 0, f.size)
+
+            f_binary=np.zeros(f.size, dtype=bool)
+
 
             if n_occupied > 0:
-                f[sort_indices[-n_occupied:]] = True
+                indices = np.argpartition(f, -n_occupied)[-n_occupied]
+                f_binary[indices] = True
+                F_binary = f_binary.reshape(n,n,n) #reshape back into cube grid
+                return F_binary
 
-
-        #else method = "none"
-        F_none = f.reshape(n,n,n) #reshape back into cube grid
-        return F_none
-
+        else:
+            #else method = "none"
+            F_none = f.reshape(n,n,n) #reshape back into cube grid
+            return F_none
 
 
     def create_mesh(f, export=1):
@@ -453,7 +456,7 @@ with nullcontext():
     
     #n = 50 #number of vojxels along one axis
 
-    N, extent, pitch = define_gridspace(dip_data, n=n, padding=2)
+    N, extent, pitch = define_gridspace(dip_data, n=n)
     slice_edges, grid = voxelize_grid(extent, pitch, n)
     
     #2. Uniform resampling
