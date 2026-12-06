@@ -31,8 +31,8 @@
 
 
 # Run cmd example:
-# python p2_dip_reconstructor.py "path/to/dip_data.csv" 
-# python p2_dip_reconstructor.py "dip_data.csv" 
+# python p2_dip_reconstructor.py "path/to/dip_data.csv" voxel-resolution
+# python p2_dip_reconstructor.py "dip_data.csv" 100
 
 #   _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ 
 
@@ -93,11 +93,24 @@ def load_dip_data(path):
     return dip_data, k_dips, m_slices
 
 
+def integer_range(minimum, maximum):
+    def validate(value):
+        try:
+            number = int(value)
+        except:
+            raise argparse.ArgumentTypeError("Input not an integer.")
+        
+        if not minimum <= number <= maximum:
+            raise argparse.ArgumentTypeError("Input outside allowed range.")
+        return number
+    return validate
 
 
 
 parser = argparse.ArgumentParser(description="3D Dip Reconstructor")
 parser.add_argument("path",type=read_csv)
+parser.add_argument("--n",type=integer_range(5,500), default=100)
+
 args = parser.parse_args()
 path = args.path
 dip_data, k_dips, m_slices = load_dip_data(path)

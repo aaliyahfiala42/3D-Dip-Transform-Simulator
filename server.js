@@ -114,6 +114,7 @@ app.post('/simulate', upload.single('obj'), (req, res)=>{
     let shape = req.body.shape;
     const dips = String(req.body.dips);
     const noise = String(req.body.noise);
+    const n = Number(req.body.n);
  
 
     //if .obj file is uploaded, use that as shape instead
@@ -128,7 +129,7 @@ app.post('/simulate', upload.single('obj'), (req, res)=>{
     (async () => {
         try{
             await runPython('p1_dip_simulator.py',
-                [shape, dips, noise],
+                [shape, dips, noise, n],
                 job);
             job.outputs = {obj: 'input.obj', csv: 'dip_data.csv'};
             job.status = 'completed';

@@ -32,9 +32,9 @@
 
 
 # Run cmd example:
-# python p1_dip_simulator.py sphere/cube/icosahedron || "path/to/.obj" number_of_dips noise_level
-# python p1_dip_simulator.py sphere 10 0
-# python p1_dip_simulator.py "./meshes/pisa.obj" 10 0
+# python p1_dip_simulator.py sphere/cube/icosahedron || "path/to/.obj" number_of_dips noise_level resolution
+# python p1_dip_simulator.py sphere 100 0 100
+# python p1_dip_simulator.py "./meshes/pisa.obj" 100 0 100
 
 
 #   _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ 
@@ -88,11 +88,13 @@ parser = argparse.ArgumentParser(description="3D Dipping Simulator")
 parser.add_argument("shape",type=shape_or_obj)
 parser.add_argument("dips",type=integer_range(1, 100000))
 parser.add_argument("noise",type=integer_range(0, 100))
+parser.add_argument("n",type=integer_range(1,1000), default=20)
+
 args = parser.parse_args()
 shape = args.shape
 number_of_dips = args.dips
 noise_level = args.noise
-
+n=args.n
 
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
@@ -295,7 +297,7 @@ with nullcontext():
  
     #Run the simulation in steps
 
-    n = 250 #number of voxels along one axis
+    #n = 250 #number of voxels along one axis
 
     #1. Load user input as a mesh 
     print("\n 1. Loading mesh", flush=True)
