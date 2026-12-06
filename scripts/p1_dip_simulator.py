@@ -249,7 +249,33 @@ with nullcontext():
         return np.array([nx, ny, nz])
 
 
-    def dip_simulator(mesh_voxelized, orientations, pitch, m_slices = 100, verbose = 0):
+
+    def add_ripples(volumes, noise_level=0):
+
+        if noise_level == 0: 
+            return volumes
+
+        rng = np.random.default_rng(28)
+        #define noise based on the total volume 
+        total_volume = volumes[-1]
+        sigma = (noise_level / 100) * total_volume *0.01
+        
+        #gaussian noise, 
+        #if noise = 10 , gausian noise with sd 0.1% of total vol
+        #if noise = 100 , gausian noise with sd 1% of total vol
+
+        noise = rng.normal(0, sigma, size=len(volumes))
+
+        noise_volumes = volumes + noise
+        #dont allow negatives 
+        noise_volumes = np.maximum(noise_volumes, 0)
+
+        return noise_volumes
+        
+
+
+
+    def dip_simulator(mesh_voxelized, orientations, pitch, m_slices = 100, noise_level=0, verbose = 0):
         #m: # of uniform measurements taken in a single dip
 
         dips=[]
@@ -265,6 +291,10 @@ with nullcontext():
             #count the number voxels submerged at each water height m_i
             counts = np.array([np.count_nonzero(d <= h) for h in water_h])
             vol_h = counts * pitch**3
+
+            if noise_level > 0 :
+                vol_h = add_ripples(vol_h, noise_level=noise_level)
+
 
             dip = np.column_stack([
                 np.full(m_slices, i+1),
@@ -318,7 +348,7 @@ with nullcontext():
 
     #4. Apply dips, startup the machine, build the dip data matrix
     print("\n 4. Simulating dips", flush=True)
-    dip_data = dip_simulator(mesh_voxelized, orientations, pitch, m_slices = n, verbose=0)
+    dip_data = dip_simulator(mesh_voxelized, orientations, pitch, m_slices = n, noise_level=0, verbose=0)
 
     #create the csv output
     print("\n 5. Saving dip data", flush=True)

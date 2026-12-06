@@ -421,7 +421,7 @@ with nullcontext():
 
 
             if n_occupied > 0:
-                indices = np.argpartition(f, -n_occupied)[-n_occupied]
+                indices = np.argpartition(f, -n_occupied)[-n_occupied:]
                 f_binary[indices] = True
                 F_binary = f_binary.reshape(n,n,n) #reshape back into cube grid
                 return F_binary
@@ -436,7 +436,10 @@ with nullcontext():
 
         #extract the isosurface
         vertices, faces, normals, values = marching_cubes(f, level=0.5, spacing=(pitch,pitch,pitch))
-        
+
+        #fix so teh vertices are centered around the origin, AI recommednation of a bug found
+        #TODO: explain why 
+        vertices -= (np.array(f.shape) -1 )* pitch/2
         #create mesh
         mesh = trimesh.Trimesh(vertices=vertices, faces=faces, process=True)
 
