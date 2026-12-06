@@ -104,6 +104,7 @@ print("")
 print("        Shape: ", shape)
 print("        # of dips: ", number_of_dips)
 print("        Noise level: ", noise_level)
+print("        Voxel resolution: ", n)
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
 

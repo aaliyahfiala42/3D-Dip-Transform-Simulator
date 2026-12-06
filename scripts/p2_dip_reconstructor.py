@@ -31,8 +31,8 @@
 
 
 # Run cmd example:
-# python p2_dip_reconstructor.py "path/to/dip_data.csv" voxel-resolution
-# python p2_dip_reconstructor.py "dip_data.csv" 100
+# python p2_dip_reconstructor.py "path/to/dip_data.csv" voxel-resolution clamping solver
+# python p2_dip_reconstructor.py "dip_data.csv" 20 "otsu" "lsmr"
 
 #   _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ 
 
@@ -54,7 +54,7 @@ from scipy.optimize import lsq_linear
 from scipy.sparse import csr_matrix, eye, vstack
 from scipy.ndimage import gaussian_filter
 
-from scipy.sparse.linalg import lsmr
+from scipy.sparse.linalg import lsmr, lsqr
 from scipy.sparse import kron, eye, csr_matrix, block_diag
 
 
@@ -109,11 +109,17 @@ def integer_range(minimum, maximum):
 
 parser = argparse.ArgumentParser(description="3D Dip Reconstructor")
 parser.add_argument("path",type=read_csv)
-parser.add_argument("--n",type=integer_range(5,500), default=100)
+parser.add_argument("n",type=integer_range(1,1000), default=20)
+parser.add_argument("clamping", default="otsu")
+parser.add_argument("solver", default="lsmr")
 
 args = parser.parse_args()
 path = args.path
 dip_data, k_dips, m_slices = load_dip_data(path)
+n = args.n
+clamping = args.clamping
+solver = args.solver
+
 
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
@@ -123,6 +129,10 @@ print("")
 print("        Shape of dip data:  ", dip_data.shape)
 print("        # of dips: ", k_dips)
 print("        # of slices per dip: ", m_slices)
+print("        Voxel Resolution: ", n)
+print("        Clamping: ", clamping)
+print("        Solver: ", solver)
+
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
 
@@ -422,7 +432,7 @@ with nullcontext():
     #1. Voxelize space in cubic grid 
     print("\n 1. Defining voxel grid", flush=True)
     
-    n = 50 #number of vojxels along one axis
+    #n = 50 #number of vojxels along one axis
 
     N, extent, pitch = define_gridspace(dip_data, n=n, padding=2)
     slice_edges, grid = voxelize_grid(extent, pitch, n)
