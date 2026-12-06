@@ -376,11 +376,11 @@ with nullcontext():
     
     def solveSystem( B, g, method="lsmr", lam = 0.05, verbose=0 ):
         if method == "lsqr":
-            result = lsqr(B, g, damp=lam, atol=1e-8, btol=1e-8, maxiter=10000)
+            result = lsqr(B, g, damp=lam, atol=1e-8, btol=1e-8, iter_lim=10000)
 
         #todo: if method = pseudo invers
 
-        
+
         #else default lsmr if method == "LSMR":
         else: 
             #lam = 0.05 #regularlizration strength
@@ -404,13 +404,24 @@ with nullcontext():
         print("RMSE: ",rmse)
         return rmse         
 
-    def clamping(f, n, method="otsu", verbose=0):
+    def clamping(f, n, method="otsu", total_volume=None, verbose=0):
                     
         if (method=="otsu"):
             threshold = threshold_otsu(f)
             f_binary  = f > threshold
             F_binary = f_binary.reshape(n,n,n) #reshape back into cube grid
             return F_binary
+
+        elif (method == "volume"):
+            voxel_vol = pitch ** 3
+            n_occupied = int(np.round(total_volume/voxel_vol))
+            
+            sort_indices = np.argpartition(f, -n_occupied)
+            f=np.zeros(f.size, dtype=bool)
+
+            if n_occupied > 0:
+                f[sort_indices[-n_occupied:]] = True
+
 
         #else method = "none"
         F_none = f.reshape(n,n,n) #reshape back into cube grid
@@ -465,14 +476,14 @@ with nullcontext():
 
     print("\n 4. Solving the system", flush=True)
 
-    f = solveSystem(B, g)
+    f = solveSystem(B, g, method=solver)
 
     #check quality of f
     rmse = solution_error(g, f, B)
 
     #4. Make binary cubic grid
     print("\n 5. Clamping", flush=True)
-    F_binary = clamping(f, n) 
+    F_binary = clamping(f, n, method=clamping, total_volume=dip_data[0,-1,4]) 
 
     #5. create mesh from binary grid 
     print("\n 6. Creating mesh", flush=True)

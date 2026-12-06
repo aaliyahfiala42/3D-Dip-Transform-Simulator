@@ -150,7 +150,9 @@ app.post('/reconstruct', upload.single('csv'), (req, res)=>{
     const job = createJob('reconstruction');
         
     const input = path.join(job.dir, 'dip_data.csv');
-    
+    const n = 20; //large n doesnt perform well on webapp
+    const clamping = String(req.body.clamping);
+    const solver = String(req.body.solver);
 
     //if .obj file is uploaded, use that as shape instead
     if (req.file) {
@@ -166,7 +168,7 @@ app.post('/reconstruct', upload.single('csv'), (req, res)=>{
     (async () => {
         try{
             await runPython('p2_dip_reconstructor.py',
-                ['dip_data.csv'],
+                ['dip_data.csv', n, clamping, solver],
                 job
 
             );

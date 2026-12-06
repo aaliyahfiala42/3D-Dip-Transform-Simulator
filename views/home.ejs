@@ -70,19 +70,21 @@ Virtual Dip Simulator and 3D Shape Reconstruction
         <input type="file" id="csv" name="csv" accept=".csv">
 
         <label for="shape">Clamping Method</label>
+
+
+        <label for="shape">System solver</label>
+        <select name="solver" id="solver">
+            <option value="lsmr">LSMR</option>
+            <option value="lsqr">LSQR</option>
+            <option value="inverse">Psuedo inverse (coming soon)</option>
+
+        </select>
+
         <select name="clamping" id="clamping">
             <option value="otsu">Otsu</option>
             <option value="volume">Volume</option>
             <option value="none">None</option>
         </select>
-
-        <label for="shape">System solver</label>
-        <select name="solver" id="solver">
-            <option value="inverse">Psuedo inverse</option>
-            <option value="lsmr">LSMR</option>
-            <option value="lsqr">LSQR</option>
-        </select>
-
 
 
         <input type="hidden" name="sourceJob" id="sourceJob">
