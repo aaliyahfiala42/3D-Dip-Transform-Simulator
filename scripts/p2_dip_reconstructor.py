@@ -17,9 +17,9 @@
 #USER INPUTS
 # 1. path to dip_data.csv of the format:         
 # columns = ["dip no.", "theta", "phi", "water_height_measurement_mm", "displace_vol_mm3"]
-# 2. TODO: optional select solver type (SVD, Cholesky, LSMR, LSQR) 
+# 2. optional select solver type (LSMR, LSQR) 
 #       default: LSMR
-# 3. TODO: option thresholding level (default is Otsu's method)
+# 3. option thresholding level (otsu, volume, none)
 
 
 #OUTPUTS
@@ -383,7 +383,8 @@ with nullcontext():
         #else default lsmr if method == "LSMR":
         else: 
             #lam = 0.05 #regularlizration strength
-
+            #regularziation scaled to the number of dips
+            lam= lam * np.sqrt(k_dips/100)
             result = lsmr(B, g, damp=lam, atol=1e-8, btol=1e-8, maxiter=10000)
 
         f = result[0]
@@ -418,7 +419,10 @@ with nullcontext():
 
             f_binary=np.zeros(f.size, dtype=bool)
 
-
+            #testing to see if n_occupied falls outside of range for various dips
+            if not 0 < n_occupied < f.size:
+                raise ValueError("invalid target occupancy: ", n_occupied/f.size)
+            
             if n_occupied > 0:
                 indices = np.argpartition(f, -n_occupied)[-n_occupied:]
                 f_binary[indices] = True
@@ -488,7 +492,8 @@ with nullcontext():
 
     #4. Make binary cubic grid
     print("\n 5. Clamping", flush=True)
-    F_binary = clamping(f, n, method=clamping, total_volume=dip_data[0,-1,4]) 
+    total_vol = np.median(dip_data[:, -1, 4])
+    F_binary = clamping(f, n, method=clamping, total_volume=total_vol) 
 
     #5. create mesh from binary grid 
     print("\n 6. Creating mesh", flush=True)
