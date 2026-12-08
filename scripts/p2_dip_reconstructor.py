@@ -231,7 +231,6 @@ with nullcontext():
 
             #fit a curve 
             volumes = np.interp(slice_edges, water_h, vol_h, left = 0, right = total_volume)
-
             
             uniform_volumes=np.diff(volumes)
             u = len(uniform_volumes)
