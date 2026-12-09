@@ -218,9 +218,8 @@ with nullcontext():
         indices = np.arange(number_of_dips)
         
         # Approximately uniform distribution on a sphere
-
-        #x2 to get both hemispheres, add 0.5 to distrubte evenly around 
-        z = 1 - 2 * (indices+0.5) / number_of_dips
+        #remove 2* indices to just get top hemisphere
+        z = 1 - indices / number_of_dips
 
         golden_angle = np.pi * (3 - np.sqrt(5)) #from wolfram mathworld
         phi = indices * golden_angle
@@ -349,7 +348,8 @@ with nullcontext():
 
     #4. Apply dips, startup the machine, build the dip data matrix
     print("\n 4. Simulating dips", flush=True)
-    dip_data = dip_simulator(mesh_voxelized, orientations, pitch, m_slices = n, noise_level=noise_level, verbose=0)
+
+    dip_data = dip_simulator(mesh_voxelized, orientations, pitch, m_slices = 20, noise_level=noise_level, verbose=0)
 
     #create the csv output
     print("\n 5. Saving dip data", flush=True)
