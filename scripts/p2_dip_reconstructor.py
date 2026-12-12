@@ -110,14 +110,14 @@ def integer_range(minimum, maximum):
 parser = argparse.ArgumentParser(description="3D Dip Reconstructor")
 parser.add_argument("path",type=read_csv)
 parser.add_argument("n",type=integer_range(1,1000), default=20)
-parser.add_argument("clamping", default="otsu")
+parser.add_argument("clamping_method", default="otsu")
 parser.add_argument("solver", default="lsmr")
 
 args = parser.parse_args()
 path = args.path
 dip_data, k_dips, m_slices = load_dip_data(path)
 n = args.n
-clamping = args.clamping
+clamping_method = args.clamping_method
 solver = args.solver
 
 
@@ -130,8 +130,11 @@ print("        Shape of dip data:  ", dip_data.shape)
 print("        # of dips: ", k_dips)
 print("        # of slices per dip: ", m_slices)
 print("        Voxel Resolution: ", n)
-print("        Clamping: ", clamping)
+print("        Clamping: ", clamping_method)
 print("        Solver: ", solver)
+print("        measurements after resampling: ", k_dips * n)
+print("        measurements needed for recon: ", n**3)
+print("        '%' of required dips ", (k_dips * n )/ n**3)
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
 
@@ -200,7 +203,7 @@ with nullcontext():
             print("     # voxels total: ", N)
             print("     pitch (mm): ", pitch)
             print("     extent (mm): ", extent)
-            print("")            
+            print(" ")            
 
         return N, extent, pitch
 
@@ -490,7 +493,7 @@ with nullcontext():
     #4. Make binary cubic grid
     print("\n 5. Clamping", flush=True)
     total_vol = np.median(dip_data[:, -1, 4])
-    F_binary = clamping(f, n, method=clamping, total_volume=total_vol) 
+    F_binary = clamping(f, n, method=clamping_method, total_volume=total_vol) 
 
     #5. create mesh from binary grid 
     print("\n 6. Creating mesh", flush=True)

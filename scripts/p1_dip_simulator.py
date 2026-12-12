@@ -324,7 +324,7 @@ with nullcontext():
 
         columns = ["dip no.", "theta", "phi", "water_height_measurement_mm", "displace_vol_mm3"]
 
-        np.savetxt("dip_data.csv", dip_output, delimiter=",", header=",".join(columns), comments="", fmt="%.10f" )
+        np.savetxt("dip_data.csv", dip_output, delimiter=",", header=",".join(columns), comments="", fmt="%.17g" )
  
  
     #   _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ 
