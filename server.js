@@ -152,7 +152,7 @@ app.post('/reconstruct', upload.single('csv'), (req, res)=>{
     const job = createJob('reconstruction');
         
     const input = path.join(job.dir, 'dip_data.csv');
-    const n = 30; //large n doesnt perform well on webapp
+    const n = Number(req.body.n2); //large n doesnt perform well on webapp
     const clamping = String(req.body.clamping);
     const solver = String(req.body.solver);
 

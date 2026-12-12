@@ -32,7 +32,7 @@ Virtual Dip Simulator and 3D Shape Reconstruction
 
 
 
-        <label for="n">Voxel resolution (n)</label>
+        <label for="n">Input voxel resolution (n)</label>
         <input type="number" id="n" name="n" value="100" min="1" max="1000">
         <label for="dips">Number of dips (k)</label>
         
@@ -73,6 +73,9 @@ Virtual Dip Simulator and 3D Shape Reconstruction
         <label for="csv">Upload dipping measurements (.csv)</label>
         <p class="hint">leave empty to use the latest simulation ouput</p>
         <input type="file" id="csv" name="csv" accept=".csv">
+        
+        <label for="n2">Output voxel resolution (n)</label>
+        <input type="number" id="n2" name="n2" value="20" min="1" max="1000">
 
         <label for="shape">Clamping Method</label>
         <select name="clamping" id="clamping">
