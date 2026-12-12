@@ -188,7 +188,7 @@ with nullcontext():
     #extent: length of one axis (mm)
     #pitch: length of one cubic voxel (mm)
 
-    def define_gridspace(dip_data, n=100, padding=1.1, verbose=0):
+    def define_gridspace(dip_data, n=100, padding=1, verbose=0):
         N = n**3
         max_height = np.max(np.abs(dip_data[:,:,3])) #find the max water height in the dataset 
         extent = (2 * max_height * padding)
@@ -384,7 +384,7 @@ with nullcontext():
         else: 
             #lam = 0.05 #regularlizration strength
             #regularziation scaled to the number of dips
-            lam= lam * np.sqrt(k_dips/100)
+            lam= lam * k_dips/100
             result = lsmr(B, g, damp=lam, atol=1e-8, btol=1e-8, maxiter=10000)
 
         f = result[0]
@@ -440,9 +440,6 @@ with nullcontext():
         #extract the isosurface
         vertices, faces, normals, values = marching_cubes(f, level=0.5, spacing=(pitch,pitch,pitch))
 
-        #fix so teh vertices are centered around the origin, AI recommednation of a bug found
-        #TODO: explain why 
-        vertices -= (np.array(f.shape) -1 )* pitch/2
         #create mesh
         mesh = trimesh.Trimesh(vertices=vertices, faces=faces, process=True)
 
