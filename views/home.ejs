@@ -34,8 +34,13 @@ Virtual Dip Simulator and 3D Shape Reconstruction
 
         <label for="n">Voxel resolution (n)</label>
         <input type="number" id="n" name="n" value="20" min="1" max="1000">
-        <label for="dips">Number of dips</label>
+        <label for="dips">Number of dips (k)</label>
+        
         <input type="number" id="dips" name="dips" value="100" min="1" max="5000">
+        
+        <label for="dips">Number of measurements per dip (m)</label>
+        <input type="number" id="m" name="m" value="50" min="1" max="5000">
+
         <label for="noise">Add ripples (noise %)</label>
         <input type="number" id="noise" name="noise" value="0" min="0" max="100">
 
@@ -70,22 +75,19 @@ Virtual Dip Simulator and 3D Shape Reconstruction
         <input type="file" id="csv" name="csv" accept=".csv">
 
         <label for="shape">Clamping Method</label>
-
-
-        <label for="shape">System solver</label>
-        <select name="solver" id="solver">
-            <option value="lsmr">LSMR</option>
-            <option value="lsqr">LSQR</option>
-            <option value="inverse">Psuedo inverse (coming soon)</option>
-
-        </select>
-
         <select name="clamping" id="clamping">
             <option value="otsu">Otsu</option>
             <option value="volume">Volume</option>
             <option value="none">None</option>
         </select>
 
+        <label for="shape">System solver</label>
+        <select name="solver" id="solver">
+            <option value="lsmr">LSMR</option>
+            <option value="lsqr">LSQR</option>
+            <option value="inverse" disabled>Psuedo inverse (coming soon)</option>
+
+        </select>
 
         <input type="hidden" name="sourceJob" id="sourceJob">
 

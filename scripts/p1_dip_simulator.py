@@ -32,9 +32,9 @@
 
 
 # Run cmd example:
-# python p1_dip_simulator.py sphere/cube/icosahedron || "path/to/.obj" number_of_dips noise_level resolution
-# python p1_dip_simulator.py sphere 100 0 100
-# python p1_dip_simulator.py "./meshes/pisa.obj" 100 0 100
+# python p1_dip_simulator.py sphere/cube/icosahedron || "path/to/.obj" number_of_dips(k) noise_level(w) resolution(n) slice_per_dip(m)
+# python p1_dip_simulator.py sphere 100 0 100 20
+# python p1_dip_simulator.py "./meshes/pisa.obj" 20 0 20 20
 
 
 #   _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ 
@@ -89,22 +89,26 @@ parser.add_argument("shape",type=shape_or_obj)
 parser.add_argument("dips",type=integer_range(1, 100000))
 parser.add_argument("noise",type=integer_range(0, 100))
 parser.add_argument("n",type=integer_range(1,1000), default=20)
+parser.add_argument("m",type=integer_range(1,1000), default=20)
 
 args = parser.parse_args()
 shape = args.shape
 number_of_dips = args.dips
 noise_level = args.noise
 n=args.n
+m=args.m
 
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
 print("Part I: 3D Dipping Simulator")
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
-print("        Shape: ", shape)
+print("        Input mesh: ", shape)
 print("        # of dips: ", number_of_dips)
+print("        Slices per dip: ", m)
 print("        Noise level: ", noise_level)
 print("        Voxel resolution: ", n)
+print("        # of voxels:", n*n*n)
 print("____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____")
 print("")
 
@@ -329,7 +333,8 @@ with nullcontext():
     #Run the simulation in steps
 
     #n = 250 #number of voxels along one axis
-
+    #m=20 number of slices in each dip
+    
     #1. Load user input as a mesh 
     print("\n 1. Loading mesh", flush=True)
     mesh = get_mesh(shape,  verbose=0)
@@ -349,7 +354,7 @@ with nullcontext():
     #4. Apply dips, startup the machine, build the dip data matrix
     print("\n 4. Simulating dips", flush=True)
 
-    dip_data = dip_simulator(mesh_voxelized, orientations, pitch, m_slices = 20, noise_level=noise_level, verbose=0)
+    dip_data = dip_simulator(mesh_voxelized, orientations, pitch, m_slices = m, noise_level=noise_level, verbose=0)
 
     #create the csv output
     print("\n 5. Saving dip data", flush=True)

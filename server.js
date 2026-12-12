@@ -115,6 +115,8 @@ app.post('/simulate', upload.single('obj'), (req, res)=>{
     const dips = String(req.body.dips);
     const noise = String(req.body.noise);
     const n = Number(req.body.n);
+    const m = Number(req.body.m);
+
  
 
     //if .obj file is uploaded, use that as shape instead
@@ -129,7 +131,7 @@ app.post('/simulate', upload.single('obj'), (req, res)=>{
     (async () => {
         try{
             await runPython('p1_dip_simulator.py',
-                [shape, dips, noise, n],
+                [shape, dips, noise, n, m],
                 job);
             job.outputs = {obj: 'input.obj', csv: 'dip_data.csv'};
             job.status = 'completed';
@@ -150,7 +152,7 @@ app.post('/reconstruct', upload.single('csv'), (req, res)=>{
     const job = createJob('reconstruction');
         
     const input = path.join(job.dir, 'dip_data.csv');
-    const n = 20; //large n doesnt perform well on webapp
+    const n = 30; //large n doesnt perform well on webapp
     const clamping = String(req.body.clamping);
     const solver = String(req.body.solver);
 
