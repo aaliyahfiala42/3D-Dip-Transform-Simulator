@@ -442,6 +442,7 @@ with nullcontext():
 
         #extract the isosurface
         vertices, faces, normals, values = marching_cubes(f, level=0.5, spacing=(pitch,pitch,pitch))
+        #shift the reconstructed mesh so it is centered around the origin, marching cubes outputs a mesh centered at the top left
         vertices -= (np.array(f.shape) -1 )* pitch/2
         #create mesh
         mesh = trimesh.Trimesh(vertices=vertices, faces=faces, process=True)
